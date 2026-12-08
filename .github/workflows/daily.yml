@@ -1,0 +1,43 @@
+# DE-4 — run the full weather pipeline daily (and on every push).
+# The pipeline needs no secrets: Open-Meteo is a free, keyless API.
+name: daily-weather-pipeline
+
+on:
+  schedule:
+    # 06:00 UTC every day
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m venv venv
+          venv/bin/pip install --upgrade pip
+          venv/bin/pip install -r requirements.txt
+
+      - name: Run tests (unit)
+        run: venv/bin/pytest -q tests/test_parsing.py tests/test_load.py
+
+      - name: Run full pipeline (ingest -> dbt -> Soda)
+        run: venv/bin/python flows/weather_pipeline.py
+
+      - name: Upload pipeline log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-log
+          path: data/weather.duckdb
+          if-no-files-found: ignore
