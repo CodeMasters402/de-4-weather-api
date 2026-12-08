@@ -1,0 +1,10 @@
+weather_duckdb:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # Same file the Prefect loader writes to. dbt-duckdb resolves this
+      # relative to the working directory, so always run dbt from the
+      # project root (see Makefile dbt-* targets and flows/weather_pipeline.py).
+      path: "data/weather.duckdb"
+      threads: 4
