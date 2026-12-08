@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: openmeteo_raw
+    database: weather
+    schema: raw
+    tables:
+      - name: raw_weather_hourly
+        description: >
+          Hourly Open-Meteo observations as ingested by the Prefect flow.
+          One row per city per hour; re-runs upsert on (city_slug, observed_at).
+        columns:
+          - name: city_slug
+            tests: [not_null]
+          - name: observed_at
+            tests: [not_null]
