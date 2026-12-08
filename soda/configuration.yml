@@ -1,0 +1,5 @@
+data_source weather_duckdb:
+  type: duckdb
+  # Same file the Prefect loader and dbt write to.
+  # Path is relative to the soda/ directory (see Makefile soda-scan target).
+  path: ../data/weather.duckdb

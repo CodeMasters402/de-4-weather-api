@@ -1,0 +1,45 @@
+# Soda data-quality checks for DE-4.
+# Run: make soda-scan   (or: soda scan -d weather_duckdb -c configuration.yml checks.yml)
+# Any failing check makes the scan exit non-zero, which fails the Prefect
+# flow and the GitHub Actions run — loudly, by design.
+
+checks for raw.raw_weather_hourly:
+  # A full daily run ingests 10 cities x 216 hours = 2160 rows.
+  # Allow partial API failures but not a mostly-empty load.
+  - row_count > 1500
+  - missing_count(city_slug) = 0
+  - missing_count(observed_at) = 0
+  # Freshness: the newest ingested batch must be < 30h old.
+  - freshness(fetched_at) < 30h
+
+checks for staging.stg_weather_hourly:
+  - row_count > 1500
+  - missing_count(city_slug) = 0
+  - missing_count(observed_at) = 0
+  - missing_count(temperature_c) = 0
+  - min(temperature_c) > -60
+  - max(temperature_c) < 60
+  - max(wind_speed_kmh) < 300
+  - min(wind_speed_kmh) >= 0
+  - duplicate_count(city_slug, observed_at) = 0
+
+checks for marts.mart_daily_city_summary:
+  # 10 cities x 9 days (2 past + today + 6 forecast) = up to 90 rows.
+  - row_count between 80 and 100
+  - missing_count(city_slug) = 0
+  - missing_count(summary_date) = 0
+  - missing_count(avg_temperature_c) = 0
+  - duplicate_count(city_slug, summary_date) = 0
+  - min(min_temperature_c) > -60
+  - max(max_temperature_c) < 60
+  - max(max_wind_speed_kmh) < 300
+  - min(total_precipitation_mm) >= 0
+  - min(hours_count) >= 20
+
+checks for marts.mart_city_current:
+  - row_count = 10
+  - missing_count(city_slug) = 0
+  - missing_count(temperature_c) = 0
+  - duplicate_count(city_slug) = 0
+  - min(temperature_c) > -60
+  - max(temperature_c) < 60
