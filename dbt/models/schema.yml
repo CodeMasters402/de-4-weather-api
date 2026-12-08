@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: stg_weather_hourly
+    description: Typed, deduplicated hourly observations from Open-Meteo.
+    columns:
+      - name: city_slug
+        tests: [not_null]
+      - name: observed_at
+        tests: [not_null]
+      - name: temperature_c
+        tests: [not_null]
+
+  - name: mart_daily_city_summary
+    description: One row per city per day with temperature, precipitation and wind aggregates.
+    columns:
+      - name: city_slug
+        tests: [not_null]
+      - name: summary_date
+        tests: [not_null]
+      - name: avg_temperature_c
+        tests: [not_null]
+      - name: hours_count
+        tests: [not_null]
+    # Uniqueness of (city_slug, summary_date) is enforced by Soda
+    # (duplicate_count check in soda/checks.yml), not by dbt.
+
+  - name: mart_city_current
+    description: Latest observed conditions per city.
+    columns:
+      - name: city_slug
+        tests:
+          - not_null
+          - unique
+      - name: observed_at
+        tests: [not_null]
