@@ -1,0 +1,18 @@
+# Prefect deployment definition for the DE-4 weather pipeline.
+# The daily schedule is declared here, but this VM cannot keep a Prefect
+# scheduler daemon alive — so the run that actually fires daily is the
+# GitHub Actions workflow (.github/workflows/daily.yml), which runs the
+# same `python flows/weather_pipeline.py` command on the same cron.
+# To deploy to a live Prefect server: `prefect deploy` from this directory.
+
+name: de4-weather-api
+prefect-version: 3.9.6
+
+deployments:
+  - name: daily
+    entrypoint: flows/weather_pipeline.py:weather_pipeline
+    schedule:
+      cron: "0 6 * * *"
+      timezone: "UTC"
+    work_pool:
+      name: local
