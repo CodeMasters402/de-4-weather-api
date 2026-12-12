@@ -1,1 +1,13 @@
-X19weWNhY2hlX18vCioucHlbY29kXQp2ZW52LwouZW52CmRhdGEvKi5kdWNrZGIKZGF0YS8qLmR1Y2tkYi53YWwKZGJ0L3RhcmdldC8KZGJ0L2xvZ3MvCmRidC9kYnRfcGFja2FnZXMvCi5weXRlc3RfY2FjaGUvCioubG9nCi5EU19TdG9yZQpkYnQvLnVzZXIueW1sCg==
+__pycache__/
+*.py[cod]
+venv/
+.env
+data/*.duckdb
+data/*.duckdb.wal
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+.pytest_cache/
+*.log
+.DS_Store
+dbt/.user.yml
